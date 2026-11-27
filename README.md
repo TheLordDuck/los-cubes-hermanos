@@ -94,17 +94,14 @@ types/        # Shared TypeScript types
 
 The app ships as a Docker image (multi-stage `Dockerfile`, Node 22, Next.js standalone output). On start, the container runs `prisma migrate deploy` and then launches the server on port 3000. `GET /api/health` is used as the healthcheck.
 
-### Coolify
+Every push to `main` builds the image with GitHub Actions (`.github/workflows/image.yml`) and pushes it to `ghcr.io/thelordduck/los-cubes-hermanos` (`:latest` and `:<commit sha>`). The server runs it with Podman and picks up new images automatically (`podman auto-update`). It must be served over HTTPS, which the admin login cookie requires.
 
-1. Create a PostgreSQL database in Coolify (or use an existing one) and copy its internal connection URL.
-2. Add a new resource from this Git repository and pick the **Dockerfile** build pack.
-3. Set **Ports Exposes** to `3000` and attach your domain. Coolify's proxy provides HTTPS, which the admin login cookie requires.
-4. Add the environment variables:
+Environment variables:
 
-   | Variable | Value |
-   | --- | --- |
-   | `DATABASE_URL` | Internal URL of the Coolify PostgreSQL database |
-   | `ADMIN_PASSWORD` | Password for `/admin` |
-   | `ANTHROPIC_API_KEY` | Not needed (Claude OCR is disabled by default) |
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `ADMIN_PASSWORD` | Password for `/admin` |
+| `ANTHROPIC_API_KEY` | Not needed (Claude OCR is disabled by default) |
 
-5. Deploy. Migrations apply automatically on each start; set `SKIP_MIGRATIONS=1` to turn that off. To load the sample cubes once, run `npx prisma db seed` locally against the same database.
+Migrations apply automatically on each start; set `SKIP_MIGRATIONS=1` to turn that off. To load the sample cubes once, run `npx prisma db seed` locally against the same database.
